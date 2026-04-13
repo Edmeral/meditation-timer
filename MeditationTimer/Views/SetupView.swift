@@ -1,13 +1,11 @@
 import SwiftUI
-
-private let durations: [Int] = [1, 2, 3, 4, 5, 10, 15, 20, 25, 30, 45, 60, 90]
+import UIKit
 
 struct SetupView: View {
-    @State private var selectedIndex: Int = 4
+    @State private var selectedMinutes: Int = 5
     @State private var intervalBell: IntervalBell = .none
     @State private var showRunning = false
 
-    private var selectedMinutes: Int { durations[selectedIndex] }
     private var totalSeconds: Int { selectedMinutes * 60 }
 
     private var finishTimeString: String {
@@ -38,15 +36,20 @@ struct SetupView: View {
                 Text("\(selectedMinutes)")
                     .font(.system(size: 72, weight: .semibold))
                     .contentTransition(.numericText(value: Double(selectedMinutes)))
-                    .animation(.spring(duration: 0.3), value: selectedMinutes)
+                    .animation(.spring(duration: 0.25), value: selectedMinutes)
 
-                Spacer(minLength: 30)
+                Text(selectedMinutes == 1 ? "minute" : "minutes")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .padding(.top, 4)
 
-                BarPicker(count: durations.count, selectedIndex: $selectedIndex)
-                    .frame(height: 240)
-                    .padding(.horizontal, 30)
+                Spacer(minLength: 20)
 
-                Spacer(minLength: 30)
+                RulerPicker(value: $selectedMinutes, range: 1...90)
+                    .frame(height: 96)
+                    .padding(.horizontal, 0)
+
+                Spacer(minLength: 20)
 
                 Button(action: { showRunning = true }) {
                     Text("Begin")
@@ -94,62 +97,92 @@ struct SetupView: View {
     }
 }
 
-struct BarPicker: View {
-    let count: Int
-    @Binding var selectedIndex: Int
+struct RulerPicker: View {
+    @Binding var value: Int
+    let range: ClosedRange<Int>
 
-    private func heightFraction(for i: Int) -> CGFloat {
-        let center = Double(count - 1) / 2.0
-        let distance = abs(Double(i) - center)
-        let sigma = Double(count) / 3.2
-        let gaussian = exp(-(distance * distance) / (2 * sigma * sigma))
-        return 0.25 + 0.75 * CGFloat(gaussian)
-    }
+    private let tickSpacing: CGFloat = 14
+    private let accent = Color(red: 0.24, green: 0.32, blue: 0.86)
 
-    private func opacity(distanceFromSelected d: Int) -> Double {
-        switch d {
-        case 0: return 1.0
-        case 1: return 0.7
-        case 2: return 0.5
-        case 3: return 0.35
-        default: return 0.22
-        }
-    }
+    @State private var dragAnchorValue: Int?
+    @State private var lastHapticValue: Int = 0
 
     var body: some View {
         GeometryReader { geo in
-            HStack(alignment: .center, spacing: 0) {
-                ForEach(0..<count, id: \.self) { i in
-                    let h = heightFraction(for: i) * geo.size.height
-                    let isSelected = i == selectedIndex
-                    let dist = abs(i - selectedIndex)
-                    RoundedRectangle(cornerRadius: 4)
-                        .fill(Color(red: 0.24, green: 0.32, blue: 0.86).opacity(opacity(distanceFromSelected: dist)))
-                        .frame(width: isSelected ? 8 : 6, height: h)
-                        .frame(maxWidth: .infinity)
-                        .contentShape(Rectangle())
-                        .onTapGesture {
-                            withAnimation(.spring(duration: 0.25)) {
-                                selectedIndex = i
-                            }
-                        }
+            let centerX = geo.size.width / 2
+
+            ZStack(alignment: .topLeading) {
+                ForEach(Array(range), id: \.self) { minute in
+                    TickMark(minute: minute, isMajor: minute % 5 == 0)
+                        .frame(width: 24)
+                        .offset(
+                            x: centerX + CGFloat(minute - value) * tickSpacing - 12,
+                            y: 6
+                        )
                 }
+
+                // Top caret (triangle pointing down)
+                Path { p in
+                    p.move(to: CGPoint(x: centerX, y: 6))
+                    p.addLine(to: CGPoint(x: centerX - 6, y: 0))
+                    p.addLine(to: CGPoint(x: centerX + 6, y: 0))
+                    p.closeSubpath()
+                }
+                .fill(accent)
+
+                // Center vertical line
+                Rectangle()
+                    .fill(accent)
+                    .frame(width: 3, height: 54)
+                    .offset(x: centerX - 1.5, y: 6)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .clipped()
             .contentShape(Rectangle())
             .gesture(
                 DragGesture(minimumDistance: 0)
-                    .onChanged { value in
-                        let barWidth = geo.size.width / CGFloat(count)
-                        let idx = Int((value.location.x / barWidth).rounded(.down))
-                        let clamped = max(0, min(count - 1, idx))
-                        if clamped != selectedIndex {
-                            withAnimation(.spring(duration: 0.2)) {
-                                selectedIndex = clamped
+                    .onChanged { g in
+                        if dragAnchorValue == nil {
+                            dragAnchorValue = value
+                            lastHapticValue = value
+                        }
+                        let deltaMinutes = -g.translation.width / tickSpacing
+                        let raw = CGFloat(dragAnchorValue!) + deltaMinutes
+                        let newValue = Int(raw.rounded())
+                        let clamped = min(max(newValue, range.lowerBound), range.upperBound)
+                        if clamped != value {
+                            value = clamped
+                            if clamped != lastHapticValue {
+                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                                lastHapticValue = clamped
                             }
                         }
                     }
+                    .onEnded { _ in
+                        dragAnchorValue = nil
+                    }
             )
+        }
+    }
+}
+
+private struct TickMark: View {
+    let minute: Int
+    let isMajor: Bool
+
+    var body: some View {
+        VStack(spacing: 4) {
+            RoundedRectangle(cornerRadius: 1)
+                .fill(Color.primary.opacity(isMajor ? 0.55 : 0.22))
+                .frame(width: isMajor ? 2 : 1, height: isMajor ? 42 : 22)
+            if isMajor {
+                Text("\(minute)")
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+            } else {
+                Color.clear.frame(height: 14)
+            }
         }
     }
 }
