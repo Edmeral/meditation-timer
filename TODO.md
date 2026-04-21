@@ -5,6 +5,11 @@
 - [ ] **Stats view** — new screen showing total practice time, number of sessions, active days, and longest streak. Persist completed sessions (UserDefaults or SwiftData, each record = start date + duration). Add an entry point from `SetupView`.
 - [ ] **Setup tests and CI on GitHub Actions** — add unit/UI test targets, write initial tests (TimerEngine logic, IntervalBell offsets, etc.), and configure a GitHub Actions workflow to build and run tests on push/PR.
 
+## Small UI enhancements
+- [ ] **Make the Pause resume button next to the bottom edge**.
+- [ ] **Remove the X button (top left)**
+
+
 ## Non Claude tasks
 - [ ] **Add Screenshots to the README**
 - [ ] **Provide a downloadable file to sideload in Github** (it needs to be checked to verify if that works)'
