@@ -7,6 +7,10 @@
 - [ ] **Launcher icon** — source or design a 1024×1024 app icon and drop it into `MeditationTimer/Assets.xcassets/AppIcon.appiconset/`.
 - [ ] **Lock-screen live timer** — show the running session on the lock screen (and Dynamic Island) like the iOS Clock app's timer, using ActivityKit / Live Activities (requires a Widget Extension target + `NSSupportsLiveActivities`).
 - [ ] **Setup tests and CI on GitHub Actions** — add unit/UI test targets, write initial tests (TimerEngine logic, IntervalBell offsets, etc.), and configure a GitHub Actions workflow to build and run tests on push/PR.
+- [ ] **Remember the settings (interval frequency + last duration) across app shutdowns**
+- [ ] **Make the bell ring when screen is locked**
+- [ ] **Add Screenshots to the README**
+- [ ] **Provide a downloadable file to sideload in Github** (it needs to be checked to verify if that works)'
 
 ## Done
 
