@@ -27,6 +27,13 @@ struct SetupView: View {
                     .disabled(true)
                     .opacity(0.5)
                     Spacer()
+                    NavigationLink {
+                        StatsView()
+                    } label: {
+                        Image(systemName: "chart.bar.fill")
+                            .font(.system(size: 18, weight: .medium))
+                            .foregroundStyle(.primary)
+                    }
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 10)

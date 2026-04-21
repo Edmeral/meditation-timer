@@ -4,8 +4,11 @@ struct RunningView: View {
     let totalSeconds: Int
     let intervalBell: IntervalBell
     @StateObject private var engine = TimerEngine()
+    @EnvironmentObject private var store: SessionStore
     @Environment(\.dismiss) private var dismiss
     @State private var didStart = false
+    @State private var sessionStart: Date?
+    @State private var didRecord = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -48,7 +51,13 @@ struct RunningView: View {
         .onAppear {
             guard !didStart else { return }
             didStart = true
+            sessionStart = Date()
             engine.start(totalSeconds: totalSeconds, intervalBell: intervalBell)
+        }
+        .onChange(of: engine.isFinished) { _, finished in
+            guard finished, !didRecord, let start = sessionStart else { return }
+            didRecord = true
+            store.record(SessionRecord(startDate: start, duration: totalSeconds))
         }
         .onDisappear {
             engine.cancel()

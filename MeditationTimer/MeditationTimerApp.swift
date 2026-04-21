@@ -6,6 +6,7 @@ import UserNotifications
 @main
 struct MeditationTimerApp: App {
     private let notificationDelegate = NotificationDelegate()
+    @StateObject private var sessionStore = SessionStore()
 
     init() {
         configureAudioSession()
@@ -17,6 +18,7 @@ struct MeditationTimerApp: App {
     var body: some Scene {
         WindowGroup {
             SetupView()
+                .environmentObject(sessionStore)
         }
     }
 
