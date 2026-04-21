@@ -176,7 +176,7 @@ private struct TickMark: View {
     let distanceFromCenter: CGFloat
 
     private var scale: CGFloat {
-        0.5 + 0.5 * exp(-pow(distanceFromCenter, 2) / 50.0)
+        0.35 + 1.15 * exp(-pow(distanceFromCenter, 2) / 20.0)
     }
 
     var body: some View {
