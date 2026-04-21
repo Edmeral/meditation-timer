@@ -1,6 +1,8 @@
 # Meditation Timer
 
 A small SwiftUI meditation timer. Pick a duration, choose an interval bell, and the singing bowl rings at start, each interval, and at the end.
+<img width="30%" alt="image" src="https://github.com/user-attachments/assets/aaad6ab9-fab0-4079-bc2e-201e98d80870" />
+
 
 ## What you need
 
