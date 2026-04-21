@@ -2,8 +2,8 @@ import SwiftUI
 import UIKit
 
 struct SetupView: View {
-    @State private var selectedMinutes: Int = 5
-    @State private var intervalBell: IntervalBell = .none
+    @AppStorage("selectedMinutes") private var selectedMinutes: Int = 5
+    @AppStorage("intervalBell") private var intervalBell: IntervalBell = .none
     @State private var showRunning = false
 
     private var totalSeconds: Int { selectedMinutes * 60 }
