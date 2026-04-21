@@ -6,7 +6,6 @@
 - [ ] **Stats view** — new screen showing total practice time, number of sessions, active days, and longest streak. Persist completed sessions (UserDefaults or SwiftData, each record = start date + duration). Add an entry point from `SetupView`.
 - [ ] **Setup tests and CI on GitHub Actions** — add unit/UI test targets, write initial tests (TimerEngine logic, IntervalBell offsets, etc.), and configure a GitHub Actions workflow to build and run tests on push/PR.
 - [ ] **Remember the settings (interval frequency + last duration) across app shutdowns**
-- [ ] **Make the bell ring when screen is locked**
 
 ## Non Claude tasks
 - [ ] **Add Screenshots to the README**
@@ -18,3 +17,4 @@
 - [x] Initial scaffold: SwiftUI app, XcodeGen project, singing-bell audio, background-audio capability.
 - [x] Ruler-style minute picker (1–90 min, haptic ticks, slide to pick).
 - [x] Lock-screen live timer — ActivityKit Live Activity (lock screen + Dynamic Island) via new `MeditationTimerWidgets` extension.
+- [x] Bell rings when screen is locked — bells scheduled as local notifications with bundled `bell.caf` sound; foreground notifications play sound only (no banner).

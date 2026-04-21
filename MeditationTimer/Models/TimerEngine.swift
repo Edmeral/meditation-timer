@@ -14,8 +14,8 @@ final class TimerEngine: ObservableObject {
     private var pausedRemaining: Int?
     private var timer: Timer?
     private let bell = BellPlayer()
+    private let notifier = BellNotifier()
     private var bellOffsets: [Int] = []
-    private var firedBells = Set<Int>()
     private var activity: Activity<MeditationActivityAttributes>?
 
     func start(totalSeconds: Int, intervalBell: IntervalBell) {
@@ -23,12 +23,12 @@ final class TimerEngine: ObservableObject {
         self.remaining = totalSeconds
         self.endDate = Date().addingTimeInterval(TimeInterval(totalSeconds))
         self.bellOffsets = intervalBell.bellOffsets(totalSeconds: totalSeconds)
-        self.firedBells.removeAll()
         self.isFinished = false
         self.isRunning = true
         UIApplication.shared.isIdleTimerDisabled = true
         bell.ring()
         scheduleTimer()
+        notifier.scheduleBells(intervalOffsets: bellOffsets, finishAfter: totalSeconds)
         startLiveActivity()
     }
 
@@ -38,6 +38,7 @@ final class TimerEngine: ObservableObject {
         pausedRemaining = remaining
         timer?.invalidate()
         timer = nil
+        notifier.cancelAll()
         updateLiveActivity()
     }
 
@@ -48,6 +49,9 @@ final class TimerEngine: ObservableObject {
         pausedRemaining = nil
         isRunning = true
         scheduleTimer()
+        let elapsed = totalSeconds - paused
+        let remainingOffsets = bellOffsets.compactMap { $0 > elapsed ? $0 - elapsed : nil }
+        notifier.scheduleBells(intervalOffsets: remainingOffsets, finishAfter: paused)
         updateLiveActivity()
     }
 
@@ -59,6 +63,7 @@ final class TimerEngine: ObservableObject {
         remaining = 0
         pausedRemaining = nil
         UIApplication.shared.isIdleTimerDisabled = false
+        notifier.cancelAll()
         endLiveActivity()
     }
 
@@ -76,18 +81,9 @@ final class TimerEngine: ObservableObject {
         let secs = max(0, Int(ceil(endDate.timeIntervalSinceNow)))
         if secs != remaining {
             remaining = secs
-            checkBells()
         }
         if secs == 0 {
             finish()
-        }
-    }
-
-    private func checkBells() {
-        let elapsed = totalSeconds - remaining
-        for offset in bellOffsets where offset <= elapsed && !firedBells.contains(offset) {
-            firedBells.insert(offset)
-            bell.ring()
         }
     }
 
@@ -97,7 +93,6 @@ final class TimerEngine: ObservableObject {
         isRunning = false
         isFinished = true
         UIApplication.shared.isIdleTimerDisabled = false
-        bell.ring()
         endLiveActivity()
     }
 

@@ -1,12 +1,17 @@
 import SwiftUI
 import AVFoundation
 import ActivityKit
+import UserNotifications
 
 @main
 struct MeditationTimerApp: App {
+    private let notificationDelegate = NotificationDelegate()
+
     init() {
         configureAudioSession()
         cleanupOrphanLiveActivities()
+        UNUserNotificationCenter.current().delegate = notificationDelegate
+        BellNotifier.requestAuthorization()
     }
 
     var body: some Scene {
@@ -31,5 +36,13 @@ struct MeditationTimerApp: App {
                 await activity.end(nil, dismissalPolicy: .immediate)
             }
         }
+    }
+}
+
+private final class NotificationDelegate: NSObject, UNUserNotificationCenterDelegate {
+    func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                willPresent notification: UNNotification) async
+        -> UNNotificationPresentationOptions {
+        [.sound]
     }
 }
