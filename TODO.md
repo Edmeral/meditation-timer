@@ -2,7 +2,6 @@
 
 ## Open
 
-- [ ] **Zoom the ruler slider around the selected minute** — visually emphasise the center of the ruler: scale ticks (and maybe labels) near the center caret so the picked value "pops" out. Smooth falloff toward the edges.
 - [ ] **Stats view** — new screen showing total practice time, number of sessions, active days, and longest streak. Persist completed sessions (UserDefaults or SwiftData, each record = start date + duration). Add an entry point from `SetupView`.
 - [ ] **Setup tests and CI on GitHub Actions** — add unit/UI test targets, write initial tests (TimerEngine logic, IntervalBell offsets, etc.), and configure a GitHub Actions workflow to build and run tests on push/PR.
 
@@ -18,3 +17,4 @@
 - [x] Lock-screen live timer — ActivityKit Live Activity (lock screen + Dynamic Island) via new `MeditationTimerWidgets` extension.
 - [x] Bell rings when screen is locked — bells scheduled as local notifications with bundled `bell.caf` sound; foreground notifications play sound only (no banner).
 - [x] Remember settings across app shutdowns — selected minutes and interval bell persisted via `@AppStorage`.
+- [x] Zoom ruler around selected minute — gaussian scale falloff on tick/label size so the center tick pops and far ticks shrink to half-size.

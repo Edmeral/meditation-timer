@@ -113,12 +113,16 @@ struct RulerPicker: View {
 
             ZStack(alignment: .topLeading) {
                 ForEach(Array(range), id: \.self) { minute in
-                    TickMark(minute: minute, isMajor: minute % 5 == 0)
-                        .frame(width: 24)
-                        .offset(
-                            x: centerX + CGFloat(minute - value) * tickSpacing - 12,
-                            y: 6
-                        )
+                    TickMark(
+                        minute: minute,
+                        isMajor: minute % 5 == 0,
+                        distanceFromCenter: CGFloat(abs(minute - value))
+                    )
+                    .frame(width: 24)
+                    .offset(
+                        x: centerX + CGFloat(minute - value) * tickSpacing - 12,
+                        y: 6
+                    )
                 }
 
                 // Top caret (triangle pointing down)
@@ -169,6 +173,11 @@ struct RulerPicker: View {
 private struct TickMark: View {
     let minute: Int
     let isMajor: Bool
+    let distanceFromCenter: CGFloat
+
+    private var scale: CGFloat {
+        0.5 + 0.5 * exp(-pow(distanceFromCenter, 2) / 50.0)
+    }
 
     var body: some View {
         VStack(spacing: 4) {
@@ -184,6 +193,7 @@ private struct TickMark: View {
                 Color.clear.frame(height: 14)
             }
         }
+        .scaleEffect(scale, anchor: .top)
     }
 }
 
